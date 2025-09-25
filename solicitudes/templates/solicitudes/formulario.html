@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Solicitudes - Universidad Cooperativa de Colombia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .graduation-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .university-title {
+            font-size: 2em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            line-height: 1.2;
+        }
+
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .form-container {
+            padding: 40px;
+            background: #f8f9fa;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+            margin-bottom: 10px;
+            list-style: none;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-row.single {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-control:hover {
+            border-color: #d1d3e2;
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        .file-input-container {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 14px 16px;
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+            color: #667eea;
+        }
+
+        .file-input-label:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background: #e8f4fd;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            accent-color: #667eea;
+        }
+
+        .checkbox-label {
+            font-weight: 500;
+            color: #495057;
+            margin: 0;
+        }
+
+        .observations-section {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 20px;
+        }
+
+        .observations-title {
+            color: #856404;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .observations-title::before {
+            content: "⚠️";
+            margin-right: 8px;
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 30px auto 0;
+            min-width: 200px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .university-title {
+                font-size: 1.5em;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="graduation-icon">🎓</div>
+            <h1 class="university-title">Universidad Cooperativa de Colombia</h1>
+            <p class="subtitle">Sistema de Registro de Solicitudes</p>
+        </div>
+
+        <div class="form-container">
+            <!-- Django Messages -->
+            {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}
+                        <li class="message">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_nombre_completo">👤 Nombre completo</label>
+                        <input type="text" class="form-control" id="id_nombre_completo" name="nombre_completo" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_documento">🆔 Documento</label>
+                        <input type="text" class="form-control" id="id_documento" name="documento" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_correo_electronico">📧 Correo electrónico</label>
+                        <input type="email" class="form-control" id="id_correo_electronico" name="correo_electronico" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_fecha_solicitud">📅 Fecha de solicitud</label>
+                        <input type="date" class="form-control" id="id_fecha_solicitud" name="fecha_solicitud" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_tipo_solicitud">📋 Tipo de solicitud</label>
+                        <select class="form-control" id="id_tipo_solicitud" name="tipo_solicitud" required>
+                            <option value="">Seleccione el tipo de solicitud</option>
+                            <option value="certificado">Certificado académico</option>
+                            <option value="homologacion">Homologación de materias</option>
+                            <option value="reintegro">Reintegro</option>
+                            <option value="cambio_programa">Cambio de programa</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="id_programa_academico">🎯 Programa académico</label>
+                        <input type="text" class="form-control" id="id_programa_academico" name="programa_academico" required>
+                    </div>
+                </div>
+
+                <div class="form-row single">
+                    <div class="form-group">
+                        <label for="id_archivos">📎 Archivos adjuntos</label>
+                        <div class="file-input-container">
+                            <input type="file" class="file-input" id="id_archivos" name="archivos" multiple>
+                            <label for="id_archivos" class="file-input-label">
+                                📁 Seleccionar archivos o arrastrar aquí
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checkbox-container">
+                    <input type="checkbox" class="checkbox" id="id_confirmar_solicitud" name="confirmar_solicitud" required>
+                    <label for="id_confirmar_solicitud" class="checkbox-label">
+                        ✅ Confirmar envío de solicitud
+                    </label>
+                </div>
+
+                <div class="observations-section">
+                    <div class="observations-title">Observaciones adicionales</div>
+                    <textarea class="form-control" id="id_observaciones" name="observaciones" placeholder="Escriba aquí cualquier información adicional relevante para su solicitud..."></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Enviar Solicitud</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Mejorar la experiencia del input de archivos
+        document.getElementById('id_archivos').addEventListener('change', function(e) {
+            const label = document.querySelector('.file-input-label');
+            const fileCount = e.target.files.length;
+            if (fileCount > 0) {
+                label.textContent = `📁 ${fileCount} archivo${fileCount > 1 ? 's' : ''} seleccionado${fileCount > 1 ? 's' : ''}`;
+                label.style.background = '#667eea';
+                label.style.color = 'white';
+            } else {
+                label.textContent = '📁 Seleccionar archivos o arrastrar aquí';
+                label.style.background = '#f8f9ff';
+                label.style.color = '#667eea';
+            }
+        });
+
+        // Prevenir el comportamiento por defecto del drag and drop
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            document.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        // Destacar área de drop
+        const fileLabel = document.querySelector('.file-input-label');
+        ['dragenter', 'dragover'].forEach(eventName => {
+            fileLabel.addEventListener(eventName, highlight, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            fileLabel.addEventListener(eventName, unhighlight, false);
+        });
+
+        function highlight(e) {
+            fileLabel.style.background = '#667eea';
+            fileLabel.style.color = 'white';
+        }
+
+        function unhighlight(e) {
+            fileLabel.style.background = '#f8f9ff';
+            fileLabel.style.color = '#667eea';
+        }
+
+        // Manejar archivos soltados
+        fileLabel.addEventListener('drop', handleDrop, false);
+
+        function handleDrop(e) {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            document.getElementById('id_archivos').files = files;
+            
+            // Actualizar el texto del label
+            const fileCount = files.length;
+            if (fileCount > 0) {
+                fileLabel.textContent = `📁 ${fileCount} archivo${fileCount > 1 ? 's' : ''} seleccionado${fileCount > 1 ? 's' : ''}`;
+            }
+        }
+    </script>
+</body>
+</html>
